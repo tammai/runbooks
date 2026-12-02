@@ -76,6 +76,13 @@ Each also shows how to use it for the contact form instead of Microsoft Graph.
 - **With Claude Code:** open a session in the target project and ask it to follow the runbook (paste the file or
   point it to the path). Claude does the code, files and CLI steps. You do the portal and admin-console steps it
   gives you as a checklist.
+- **With the `runbook` skill:** install it once so any Claude Code session can find the right runbook from a plain
+  request like "set up email for my app" or "deploy this to Vercel":
+  ```sh
+  mkdir -p ~/.claude/skills/runbook
+  curl -fsSL https://raw.githubusercontent.com/tammai/runbooks/main/skill/runbook/SKILL.md -o ~/.claude/skills/runbook/SKILL.md
+  ```
+  It reads runbooks from a clone at `~/runbooks` if you have one, otherwise from GitHub.
 - **By hand:** read it from top to bottom. Follow the **Rules** section in each runbook exactly. Those rules exist
   for security reasons.
 
