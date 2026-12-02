@@ -25,6 +25,20 @@ platforms change often, so if a runbook is more than a few months old, re-check 
 | [cf-dns-migration.md](cf-dns-migration.md) | Move a domain's DNS to Cloudflare without breaking email or the website, with DNSSEC handling and a rollback plan. |
 | [dns-email-auth-m365.md](dns-email-auth-m365.md) | SPF, DKIM and DMARC for a Microsoft 365 domain on Cloudflare DNS, with a staged DMARC rollout to `p=reject`. |
 
+### Email sending services
+
+Each sets up app email (sign-up confirmations, password resets, receipts, form notifications) from a subdomain, with
+DNS on Cloudflare, a least-privilege API key, signed webhooks for bounces and complaints, and Gmail/Yahoo sender rules.
+Each also shows how to use it for the contact form instead of Microsoft Graph.
+
+| Runbook | What it covers |
+| --- | --- |
+| [resend-email-setup.md](resend-email-setup.md) | Resend: sending-only, domain-restricted API key, idempotency keys, Svix-signed webhooks, broadcasts kept separate. |
+| [postmark-email-setup.md](postmark-email-setup.md) | Postmark: one server per app and environment, transactional and broadcast message streams, test token, webhook Basic auth. |
+| [mailgun-email-setup.md](mailgun-email-setup.md) | Mailgun: US/EU region, Domain Sending Key, sandbox domain, HMAC-signed webhooks, suppressions. |
+| [brevo-email-setup.md](brevo-email-setup.md) | Brevo: transactional and marketing campaigns kept apart, authorised IPs, webhooks, free plan's 300/day limit. |
+| [amazon-ses-email-setup.md](amazon-ses-email-setup.md) | Amazon SES: sandbox and production access, Easy DKIM, custom MAIL FROM, send-only IAM policy, SNS/EventBridge bounce handling, review thresholds. |
+
 ### Deploying web apps
 
 | Runbook | What it covers |
