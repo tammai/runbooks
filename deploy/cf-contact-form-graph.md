@@ -49,7 +49,7 @@ Then ask which of steps A–D they've already done.
 1. New registration, e.g. `<site>-contact-form-mailer`, single tenant, no redirect URI.
 2. **Certificates & secrets** → new client secret, with an expiry of 12 months or less (Microsoft's recommendation).
    Copy the **Value**, not the Secret ID. It's shown only once. Set a reminder to rotate it before it expires
-   ([cf-contact-form-graph-secret-rotation.md](cf-contact-form-graph-secret-rotation.md)).
+   ([cf-contact-form-graph-secret-rotation.md](../security-ops/cf-contact-form-graph-secret-rotation.md)).
 3. Note the **Application (client) ID** and **Directory (tenant) ID**.
 4. **Enterprise applications** → the same app → note its **Object ID** (it differs from the app registration's
    object ID; step B needs this one).
@@ -88,7 +88,7 @@ The sender's domain needs SPF, DKIM and DMARC. With M365, SPF is usually already
 switched on**. Check Microsoft Defender portal → Email & collaboration → Policies & rules → Threat policies → Email
 authentication settings → **DKIM** tab (direct link: https://security.microsoft.com/authentication?viewid=DKIM).
 Without it, mail to Gmail and similar inboxes tends to land in spam. To set up any of the three, follow
-[dns-email-auth-m365.md](dns-email-auth-m365.md).
+[dns-email-auth-m365.md](../dns-email/dns-email-auth-m365.md).
 
 ## Step E: scaffold the Worker (you do this)
 
@@ -248,7 +248,7 @@ Common failures in `wrangler tail`:
 | Error | Cause |
 |---|---|
 | token `400 AADSTS7000215` | wrong client secret (often the secret's ID was used instead of its value) |
-| token `400 AADSTS7000222` | client secret expired; rotate it with [cf-contact-form-graph-secret-rotation.md](cf-contact-form-graph-secret-rotation.md) |
+| token `400 AADSTS7000222` | client secret expired; rotate it with [cf-contact-form-graph-secret-rotation.md](../security-ops/cf-contact-form-graph-secret-rotation.md) |
 | token `400 AADSTS700016` | wrong client ID or tenant ID |
 | sendMail `403 ErrorAccessDenied` | step B not done, scoped to a different mailbox, or not applied yet (wait up to 2 h) |
 | sendMail `404 ErrorInvalidUser` / `ResourceNotFound` | `SENDER` isn't a mailbox in that tenant |
@@ -267,7 +267,7 @@ Common failures in `wrangler tail`:
     `contact.<domain>`, more than 3 requests per 10 seconds → block.
   - **Pro:** periods up to 1 minute, but still no request-method field.
   - **Business and up:** can match `POST` exactly, e.g. 5 POSTs per minute per IP.
-- **Secret rotation:** follow [cf-contact-form-graph-secret-rotation.md](cf-contact-form-graph-secret-rotation.md)
+- **Secret rotation:** follow [cf-contact-form-graph-secret-rotation.md](../security-ops/cf-contact-form-graph-secret-rotation.md)
   before the Entra secret expires.
 - **Limits:** Exchange Online allows about 30 messages/minute and 10,000 recipients/day per mailbox, far above
   contact-form needs.

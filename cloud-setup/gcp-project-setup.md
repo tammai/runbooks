@@ -201,7 +201,7 @@ runbook for that product. Google recommends **direct resource access** (roles gr
 identity) where a product supports it, and service account impersonation where it doesn't. Check Google's
 [products and limitations](https://cloud.google.com/iam/docs/federated-identity-supported-services) table before
 granting anything. **Cloud Run does not support direct access**, so
-[gcp-cloud-run-deploy.md](gcp-cloud-run-deploy.md) uses impersonation.
+[gcp-cloud-run-deploy.md](../deploy/gcp-cloud-run-deploy.md) uses impersonation.
 
 ```sh
 # CI needs these to swap its GitHub token for a Google one (and to impersonate a service account):

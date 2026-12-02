@@ -7,8 +7,8 @@ subdomain so a bad campaign can't hurt password-reset delivery. You write the se
 run the read-only `dig` checks and `curl` tests. The user does the Brevo and Cloudflare dashboard clicks and types
 secrets into their own terminal. Give them those steps as a checklist and wait for their values.
 
-If the domain's DNS isn't on Cloudflare yet, do [cf-dns-migration.md](cf-dns-migration.md) first. If the root domain
-has no SPF, DKIM or DMARC yet, do [dns-email-auth-m365.md](dns-email-auth-m365.md) (or at least its DMARC step) first
+If the domain's DNS isn't on Cloudflare yet, do [cf-dns-migration.md](../dns-email/cf-dns-migration.md) first. If the root domain
+has no SPF, DKIM or DMARC yet, do [dns-email-auth-m365.md](../dns-email/dns-email-auth-m365.md) (or at least its DMARC step) first
 or alongside: this runbook relies on the root domain's DMARC record.
 
 ## Architecture
@@ -37,7 +37,7 @@ added to the root domain's SPF record (which may already be near its 10-lookup l
 1. **Send from a subdomain, never the root domain.** Transactional on `notify.<domain>`, marketing on
    `news.<domain>`. Don't edit the root domain's SPF record for Brevo.
 2. **The Brevo key lives only on the server.** Never in browser code, a mobile app, git, `wrangler.toml` / `.env`
-   committed files, logs, or this chat. Store it with [secrets-management.md](secrets-management.md) (Worker secret
+   committed files, logs, or this chat. Store it with [secrets-management.md](../security-ops/secrets-management.md) (Worker secret
    or Secret Manager). Never print it in your output.
 3. **Least privilege.** Prefer a scoped M2M credential with only `transactional.email:write` (Step E). If a classic
    API key is used, it can do everything in the account (export contacts, send campaigns), so lock it to the server's
@@ -51,7 +51,7 @@ added to the root domain's SPF record (which may already be near its 10-lookup l
    before sending (Step H). Never use the "unblock" endpoint to get around a complaint.
 7. **DNS records are DNS only (grey cloud).** A proxied DKIM CNAME returns Cloudflare IPs and DKIM fails.
 8. **One DMARC record per name; don't replace the root one.** If Brevo offers to "replace" the DMARC record, decline
-   when the root domain already has one (from [dns-email-auth-m365.md](dns-email-auth-m365.md)).
+   when the root domain already has one (from [dns-email-auth-m365.md](../dns-email/dns-email-auth-m365.md)).
 9. **The user signs in to Brevo and Cloudflare themselves.** Never ask for passwords, MFA codes or keys in the chat.
 
 ## Step 0: ask the user for these values
@@ -125,7 +125,7 @@ subdomain, never replacing the root record:
 Use the same `rua` as the root record so all reports land in one place. Don't add Brevo's `rua@dmarc.brevo.com`
 unless the user wants Brevo's DMARC reports too (a record can list two: `rua=mailto:a@x,mailto:b@y`). The policy on
 a subdomain record follows the same staged rollout as the root (`p=none` → `quarantine` → `reject`, never jumping;
-see [dns-email-auth-m365.md](dns-email-auth-m365.md) Step H). Leave out `pct=` (RFC 9989 made it historic).
+see [dns-email-auth-m365.md](../dns-email/dns-email-auth-m365.md) Step H). Leave out `pct=` (RFC 9989 made it historic).
 
 Checklist for the user:
 - [ ] Add each row above with the real values. Name field: only the part before `.<DOMAIN>`.
@@ -172,7 +172,7 @@ brevo app create --name "<app>-transactional" --distribution private --m2m --sco
 
 Check with `brevo app available-scopes` that `transactional.email:write` is the scope that covers
 `POST /v3/smtp/email` in their account. The command prints a client ID and secret: the user stores both as secrets
-(`BREVO_CLIENT_ID`, `BREVO_CLIENT_SECRET`) with [secrets-management.md](secrets-management.md). The app swaps them
+(`BREVO_CLIENT_ID`, `BREVO_CLIENT_SECRET`) with [secrets-management.md](../security-ops/secrets-management.md). The app swaps them
 for a token at `https://api.brevo.com/realms/partner/oauth/token` (form fields `grant_type=client_credentials`,
 `client_id`, `client_secret`, `scope`) and sends it as `Authorization: Bearer <token>`. Cache the token until shortly
 before `expires_in`. This is new (late 2026): if the CLI or scope isn't available to the account, use Option 2.
@@ -182,7 +182,7 @@ before `expires_in`. This is new (late 2026): if the CLI or scope isn't availabl
    `<app>-transactional-<yyyy-mm>`. It's shown once. Don't paste it anywhere except the secret store command:
    - Cloudflare Worker: `npx wrangler secret put BREVO_API_KEY`
    - GCP: `printf '%s' "<paste>" | gcloud secrets create brevo-api-key --data-file=-` typed by the user, or the
-     interactive method in [secrets-management.md](secrets-management.md).
+     interactive method in [secrets-management.md](../security-ops/secrets-management.md).
 2. User: account name at bottom left → **Settings** → **Security** → **Authorized IPs**. Know how Brevo's blocking
    works before touching it:
    - **API keys block unknown IPs on their own.** For a new API key Brevo first "learns": it authorizes each IP that
@@ -362,7 +362,7 @@ Common errors:
 
 ## Step K (optional): use Brevo for the contact form instead of Microsoft Graph
 
-[cf-contact-form-graph.md](cf-contact-form-graph.md) sends through Microsoft Graph. To use Brevo instead, keep
+[cf-contact-form-graph.md](../deploy/cf-contact-form-graph.md) sends through Microsoft Graph. To use Brevo instead, keep
 everything in that runbook (Turnstile, honeypot, Origin check, escaping, rate limiting, **all of its Rules**) and
 replace only the token request and the `sendMail` call in its Step E with:
 

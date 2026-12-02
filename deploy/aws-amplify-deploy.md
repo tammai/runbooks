@@ -8,7 +8,7 @@ write the files and run the `aws` CLI with the user's login. The user does the A
 browser login, anything that costs money, and types every secret value themselves. Give them those steps as a
 checklist and wait for their values.
 
-**Prerequisite:** [aws-account-setup.md](aws-account-setup.md) is done: root user locked down, sign-in through IAM
+**Prerequisite:** [aws-account-setup.md](../cloud-setup/aws-account-setup.md) is done: root user locked down, sign-in through IAM
 Identity Center, a working CLI profile (its Step C) and a monthly budget (its Step D). Don't redo it.
 
 **Which Amplify:** this runbook covers **Amplify Hosting** (the console's Git-connected hosting, including Gen 2
@@ -38,7 +38,7 @@ service role (app level) ── lets Amplify write SSR logs to CloudWatch Logs
 1. **No secrets in Amplify environment variables.** AWS's docs say not to store secrets there: for Next.js SSR they
    must be written into `.env.production` at build time, so anyone who can read the deployment artifacts can read
    them. Secrets live in **AWS Secrets Manager** and the server code reads them at runtime through the **SSR Compute
-   role**. Environment variables hold only non-secret config. See [secrets-management.md](secrets-management.md).
+   role**. Environment variables hold only non-secret config. See [secrets-management.md](../security-ops/secrets-management.md).
 2. **Never put a secret in a client-exposed variable.** `NEXT_PUBLIC_…` (Next.js) and `VITE_…` (Vite) values are
    copied into the JavaScript every visitor downloads.
 3. **The Compute role is attached to the production branch only**, never as the app-level default, and allows only
@@ -69,7 +69,7 @@ service role (app level) ── lets Amplify write SSR logs to CloudWatch Logs
 | `GITHUB_REPO` | `acme/acme-web` | The one repo. Public or private? (Rule 5) |
 | `PROD_BRANCH` | `main` | |
 | `FRAMEWORK` | `Next.js 15`, `Vite`, `Astro`, plain HTML | Amplify Hosting SSR supports Next.js 12 through 15 per its docs; check the docs if the app is newer |
-| `DOMAIN` | `example.com` | Its DNS must be on Cloudflare ([cf-dns-migration.md](cf-dns-migration.md)) |
+| `DOMAIN` | `example.com` | Its DNS must be on Cloudflare ([cf-dns-migration.md](../dns-email/cf-dns-migration.md)) |
 | `CANONICAL` | `www.example.com` | Amplify's default redirects the bare domain to `www`; either works |
 | `SECRETS` | `DATABASE_URL`, `STRIPE_SECRET_KEY` | **Names only, never values** |
 | `PUBLIC_VARS` | `NEXT_PUBLIC_SITE_URL` | Non-secret config |
@@ -89,7 +89,7 @@ already done.
 1. Build it locally (`npm ci && npm run build`). For Next.js, the output directory must stay `.next` (no `distDir`
    in `next.config.js`). Use Node 20, 22 or 24; Amplify no longer supports Node 18 or older for SSR.
 2. `.gitignore` must contain `.env*` (keep `!.env.example`). Check with `git check-ignore -v .env.production`.
-3. Run the scan in [secrets-management.md](secrets-management.md) Step A; rotate anything already committed.
+3. Run the scan in [secrets-management.md](../security-ops/secrets-management.md) Step A; rotate anything already committed.
 4. **Audit client-exposed names (Rule 2):** `git grep -nE "NEXT_PUBLIC_|VITE_|import\.meta\.env\.|process\.env\."`.
    Confirm each `NEXT_PUBLIC_*` / `VITE_*` value is public. Every secret the server code reads from `process.env`
    changes to the Secrets Manager helper in Step E.

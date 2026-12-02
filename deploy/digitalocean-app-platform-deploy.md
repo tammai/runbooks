@@ -31,7 +31,7 @@ why the Cloudflare record stays **DNS only** (grey cloud), see Step H.
 1. **The DigitalOcean GitHub App gets access to this one repository only**, never "All repositories". Anyone who
    controls an account with broader access could deploy or read every repo it can see.
 2. **Secret values never go in the repo, the app spec file, a Dockerfile, a command line or your chat output.** The
-   user types them into the control panel with **Encrypt** ticked. See [secrets-management.md](secrets-management.md).
+   user types them into the control panel with **Encrypt** ticked. See [secrets-management.md](../security-ops/secrets-management.md).
 3. **The live app spec is the source of truth after the first create.** It holds the encrypted secrets. Change
    settings by fetching it (`doctl apps spec get`), editing that copy and sending it back. Never push the repo's
    `.do/app.yaml` over a running app, and never commit a fetched spec.

@@ -3,7 +3,7 @@
 **For the Claude Code session reading this:** follow this runbook to watch a public website from Google's servers
 around the world, and email the user when it goes down, shows the wrong content, or its HTTPS certificate is close
 to expiring. It uses Cloud Monitoring uptime checks and alerting policies in an existing Google Cloud project (set up
-with [gcp-project-setup.md](gcp-project-setup.md)). You run the `gcloud` commands. The user does the browser login,
+with [gcp-project-setup.md](../cloud-setup/gcp-project-setup.md)). You run the `gcloud` commands. The user does the browser login,
 confirms the email address, and checks that the test alert email arrives. Give them those steps as a checklist and
 wait for them to confirm.
 
@@ -39,7 +39,7 @@ The site can be hosted anywhere (Cloudflare, another host, Cloud Run). Only the 
 
 | Variable | Example | Notes |
 | --- | --- | --- |
-| `PROJECT_ID` | `acme-web-prod` | Existing project with billing ([gcp-project-setup.md](gcp-project-setup.md)) |
+| `PROJECT_ID` | `acme-web-prod` | Existing project with billing ([gcp-project-setup.md](../cloud-setup/gcp-project-setup.md)) |
 | `HOST` | `example.com` | Hostname only, no `https://` and no path |
 | `CHECK_PATH` | `/` | Page to fetch |
 | `MATCH_TEXT` | `Acme Pty Ltd` | Text that is in that page's HTML when it works; case-sensitive, max 1024 bytes |

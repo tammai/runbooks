@@ -8,7 +8,7 @@ everything in the old DNS host's panel, the registrar and the Cloudflare dashboa
 checklist and wait for their confirmation. Plan for two sessions at least a day apart: TTLs and DNSSEC need time.
 
 After the move, [dns-email-auth-m365.md](dns-email-auth-m365.md) sets up SPF, DKIM and DMARC on Cloudflare, and
-[cf-contact-form-graph.md](cf-contact-form-graph.md) can add a contact form.
+[cf-contact-form-graph.md](../deploy/cf-contact-form-graph.md) can add a contact form.
 
 ## Architecture
 

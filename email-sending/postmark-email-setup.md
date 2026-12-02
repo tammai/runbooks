@@ -8,9 +8,9 @@ store. The user does the clicks in the Postmark and Cloudflare dashboards and ty
 them those steps as a checklist and wait for their values. Never run anything that creates, changes or deletes
 things in their Postmark account; the user does that in the dashboard.
 
-If the domain's DNS is not on Cloudflare yet, do [cf-dns-migration.md](cf-dns-migration.md) first. For SPF, DKIM and
-DMARC on the main domain (for example Microsoft 365 mail), see [dns-email-auth-m365.md](dns-email-auth-m365.md). For
-where secrets live and how to rotate them, see [secrets-management.md](secrets-management.md).
+If the domain's DNS is not on Cloudflare yet, do [cf-dns-migration.md](../dns-email/cf-dns-migration.md) first. For SPF, DKIM and
+DMARC on the main domain (for example Microsoft 365 mail), see [dns-email-auth-m365.md](../dns-email/dns-email-auth-m365.md). For
+where secrets live and how to rotate them, see [secrets-management.md](../security-ops/secrets-management.md).
 
 ## Architecture
 
@@ -165,7 +165,7 @@ to `pm.mtasv.net` (adding a trailing dot `pm.mtasv.net.` also works).
    dig +short TXT _dmarc.notify.example.com @1.1.1.1   # normally empty: then the org record applies
    dig +short TXT _dmarc.example.com @1.1.1.1          # exactly one v=DMARC1 record
    ```
-   - No `_dmarc.example.com` record at all: set one up with [dns-email-auth-m365.md](dns-email-auth-m365.md) Step F
+   - No `_dmarc.example.com` record at all: set one up with [dns-email-auth-m365.md](../dns-email/dns-email-auth-m365.md) Step F
      (start at `p=none` with `rua=` reporting).
    - The org record applies to subdomains through `sp=` if present, otherwise `p=`. If it is already
      `p=quarantine` or `p=reject`, that's fine once both records verify: Postmark mail passes DMARC by aligned DKIM
@@ -183,7 +183,7 @@ Checklist for the user:
 Then store it (Rule 1, Rule 9). The user runs the command in their own terminal and pastes the token at the prompt:
 
 - **Cloudflare Worker:** `npx wrangler secret put POSTMARK_SERVER_TOKEN`
-- **Google Cloud Run / other hosts:** follow [secrets-management.md](secrets-management.md).
+- **Google Cloud Run / other hosts:** follow [secrets-management.md](../security-ops/secrets-management.md).
 - **Local development:** use the test token `POSTMARK_API_TEST` (Step H) or the sandbox server's token, in a
   git-ignored `.dev.vars` (Workers) or `.env`. Check `git check-ignore .dev.vars .env` prints both names first.
 
@@ -330,7 +330,7 @@ npx wrangler secret put POSTMARK_WEBHOOK_PASSWORD     # paste it at the prompt
 npx wrangler secret put POSTMARK_WEBHOOK_USER         # type a username, e.g. postmark
 ```
 
-(For other hosts, store the two values as described in [secrets-management.md](secrets-management.md).) Keep the
+(For other hosts, store the two values as described in [secrets-management.md](../security-ops/secrets-management.md).) Keep the
 password on the clipboard for the next step, then clear it.
 
 **3. Create the webhook (user does this; Postmark → Servers → the server → the `outbound` stream → Webhooks →
@@ -407,7 +407,7 @@ marketing, and the rules are stricter.
    mail to Gmail users. Watch the **spam rate** and the authentication charts.
 2. **Postmark**: Activity (per-message status and bounce reasons), the stream's Suppressions, Stats (bounce and spam
    complaint rates per Tag), and the webhook's delivery statistics.
-3. **DMARC reports** (`rua`) from [dns-email-auth-m365.md](dns-email-auth-m365.md): `notify.example.com` should show
+3. **DMARC reports** (`rua`) from [dns-email-auth-m365.md](../dns-email/dns-email-auth-m365.md): `notify.example.com` should show
    DKIM and SPF passing and aligned. Postmark also offers paid DMARC Digests.
 4. Suggest a monthly check: bounce rate under about 2%, complaints near zero, no growth in suppressions.
 
@@ -417,7 +417,7 @@ plan stops at 100 emails a month (no overage).
 
 ## Step K (optional): use Postmark for the contact form instead of Microsoft Graph
 
-The Worker in [cf-contact-form-graph.md](cf-contact-form-graph.md) can send through Postmark instead of Graph. Keep
+The Worker in [cf-contact-form-graph.md](../deploy/cf-contact-form-graph.md) can send through Postmark instead of Graph. Keep
 all of its rules: `From` and `To` fixed in config, the visitor's address only in `ReplyTo` after validation, never
 email the visitor, escape input, Turnstile and the honeypot stay.
 

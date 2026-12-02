@@ -56,7 +56,7 @@ Gradle ── bump versionCode ──▶ bundleRelease (.aab signed with upload 
 | `KEYSTORE_PATH` | `~/keys/myapp-upload.jks` | **Outside** the repo |
 | `HAS_ADS` | `no` | Includes ads from third-party SDKs |
 | `CI` | `GitHub Actions` / `none` | Only if uploads should run from CI (Step J) |
-| `GCP_PROJECT_ID` | `acme-ci` | Only for CI; see [gcp-project-setup.md](gcp-project-setup.md) |
+| `GCP_PROJECT_ID` | `acme-ci` | Only for CI; see [gcp-project-setup.md](../cloud-setup/gcp-project-setup.md) |
 
 Then ask which steps they have already done.
 
@@ -214,7 +214,7 @@ Play Console **no longer needs a Google Cloud project to be linked** (the old "A
    *Release apps to testing tracks*, and *Release to production, exclude devices, and use Play App Signing* only if CI
    should publish to production. No account-level or Admin permissions (Rule 6).
 3. **Keyless (preferred), GitHub Actions:** set up Workload Identity Federation as in
-   [gcp-project-setup.md](gcp-project-setup.md) Step G, using the **impersonation** fallback (Play Console needs a
+   [gcp-project-setup.md](../cloud-setup/gcp-project-setup.md) Step G, using the **impersonation** fallback (Play Console needs a
    service account email to invite): grant the repo's principal `roles/iam.workloadIdentityUser` on the
    `play-publisher` service account. In the workflow, `google-github-actions/auth` with
    `service_account: play-publisher@...` and `create_credentials_file: true` writes a short-lived credentials file
@@ -226,7 +226,7 @@ Play Console **no longer needs a Google Cloud project to be linked** (the old "A
    ```
    For production updates use `track: "production", rollout: "0.1"` (a fraction: 0.1 = 10%).
 4. **Fallback, JSON key:** only if the CI system can't do federation and the org policy allows keys (the
-   [gcp-project-setup.md](gcp-project-setup.md) baseline blocks them). The user creates the key, puts it straight
+   [gcp-project-setup.md](../cloud-setup/gcp-project-setup.md) baseline blocks them). The user creates the key, puts it straight
    into the CI secret store, and deletes the local file. Never print it.
 5. **Upload key in CI:** store the keystore as a base64 secret (`UPLOAD_KEYSTORE_BASE64`) plus the three
    `UPLOAD_KEY*` password/alias secrets; the workflow decodes it to a temp file, sets `UPLOAD_KEYSTORE_PATH`, builds,

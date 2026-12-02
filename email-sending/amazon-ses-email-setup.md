@@ -2,14 +2,14 @@
 
 **For the Claude Code session reading this:** follow this runbook to set up Amazon Simple Email Service (SES) so an
 app can send transactional email (sign-up confirmations, password resets, receipts, contact-form notifications) from
-a subdomain of the user's domain. It builds on [aws-account-setup.md](aws-account-setup.md): the user signs in
+a subdomain of the user's domain. It builds on [aws-account-setup.md](../cloud-setup/aws-account-setup.md): the user signs in
 through IAM Identity Center, and you run `aws` commands with their SSO profile, never with access keys. You run the
 `aws sesv2` / `aws iam` / `dig` commands and write the sending code. The user adds DNS records in Cloudflare, fills
 in the production-access request, and confirms each step that changes their account. Give them those steps as a
 checklist and wait for their values.
 
-If the domain's DNS isn't on Cloudflare yet, do [cf-dns-migration.md](cf-dns-migration.md) first. The root domain
-should already have a DMARC record ([dns-email-auth-m365.md](dns-email-auth-m365.md)).
+If the domain's DNS isn't on Cloudflare yet, do [cf-dns-migration.md](../dns-email/cf-dns-migration.md) first. The root domain
+should already have a DMARC record ([dns-email-auth-m365.md](../dns-email/dns-email-auth-m365.md)).
 
 ## Architecture
 
@@ -43,7 +43,7 @@ Cloudflare DNS for example.com (all DNS only):
 2. **Least privilege.** The sending policy allows only `ses:SendEmail` on the one domain identity (and the
    configuration set), with `ses:FromAddress` pinned to the sender address. Never `ses:*` or `Resource: "*"`.
 3. **Secrets only in a secret store.** Access keys and SMTP passwords go in Secrets Manager / Worker secrets
-   ([secrets-management.md](secrets-management.md)), typed by the user. Never in code, git, logs or this chat. An SES
+   ([secrets-management.md](../security-ops/secrets-management.md)), typed by the user. Never in code, git, logs or this chat. An SES
    SMTP password is derived from an access key and is just as powerful.
 4. **Send from a subdomain** (`notify.<domain>`), and use a separate custom MAIL FROM subdomain. Don't touch the root
    domain's SPF record.
@@ -61,7 +61,7 @@ Cloudflare DNS for example.com (all DNS only):
 
 | Variable | Example | Notes |
 | --- | --- | --- |
-| `PROFILE` | `acme-admin` | AWS CLI SSO profile from [aws-account-setup.md](aws-account-setup.md) Step C |
+| `PROFILE` | `acme-admin` | AWS CLI SSO profile from [aws-account-setup.md](../cloud-setup/aws-account-setup.md) Step C |
 | `ACCOUNT_ID` | `111122223333` | 12 digits; `aws sts get-caller-identity` shows it |
 | `REGION` | `eu-west-1` | Near the users and the app; must support SES |
 | `DOMAIN` | `example.com` | Root domain, DNS on Cloudflare |
@@ -144,7 +144,7 @@ Give the user the five rows from Steps B and C with real values filled in, plus:
 - [ ] Root SPF (`@`), root DMARC (`_dmarc`) and root MX are not changed.
 - [ ] DMARC: the root `_dmarc` record covers `notify.` through its `sp=` (or `p=`) tag. Don't add a second record at
       the root. A `_dmarc.notify` record is optional (same staged rollout as the root, `rua` to the same place, no
-      `pct=`); see [dns-email-auth-m365.md](dns-email-auth-m365.md) Steps F and H. If the root DMARC has `aspf=s` or
+      `pct=`); see [dns-email-auth-m365.md](../dns-email/dns-email-auth-m365.md) Steps F and H. If the root DMARC has `aspf=s` or
       `adkim=s` (strict), subdomain mail won't align: tell the user and leave it relaxed (the default).
 
 Check (you do this):
@@ -430,7 +430,7 @@ Common errors:
 
 ## Step K (optional): use SES for the contact form instead of Microsoft Graph
 
-[cf-contact-form-graph.md](cf-contact-form-graph.md) sends through Microsoft Graph. To use SES, keep everything in
+[cf-contact-form-graph.md](../deploy/cf-contact-form-graph.md) sends through Microsoft Graph. To use SES, keep everything in
 that runbook (Turnstile, honeypot, Origin check, escaping, rate limiting, **all of its Rules**) and replace only the
 token request and `sendMail` call in its Step E with `sendViaSes` from Step G:
 

@@ -33,7 +33,7 @@ project or environment can.
 
 1. **Secrets never go in the repo, a `Dockerfile`, a `railway.ts`/`railway.json` file, a command line or your chat
    output.** They live only as Railway variables, and the user types them. Seal each one (Step G). See
-   [secrets-management.md](secrets-management.md).
+   [secrets-management.md](../security-ops/secrets-management.md).
 2. **Never print variable values.** Don't run `railway variable list` without the names-only filter in Step G, and
    never `railway variable list --kv`, `railway run env` or `railway config plan --show-values`.
 3. **Never pass a secret into the Docker build.** Railway exposes variables to the build too, but a `Dockerfile` only

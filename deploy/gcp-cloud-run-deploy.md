@@ -6,7 +6,7 @@ private access, a custom domain, cost limits and rollback. You write the files a
 the user's login. The user does the browser steps (GitHub settings, DNS at their domain registrar) and confirms
 anything that costs money. Give them those steps as a checklist and wait for their values.
 
-**Prerequisite:** [gcp-project-setup.md](gcp-project-setup.md) is done, including Step G (the `github` Workload
+**Prerequisite:** [gcp-project-setup.md](../cloud-setup/gcp-project-setup.md) is done, including Step G (the `github` Workload
 Identity pool and provider). This runbook builds on that. Don't redo it.
 
 ## Architecture
@@ -33,7 +33,7 @@ Step G). Step B sets that up.
    `--service-account`.
 3. **Secrets never go in the image, the Dockerfile, the workflow, `--set-env-vars` or your chat output.** They live
    in Secret Manager and reach the service through `--set-secrets` / `--update-secrets`. See
-   [secrets-management.md](secrets-management.md).
+   [secrets-management.md](../security-ops/secrets-management.md).
 4. **Grant `roles/secretmanager.secretAccessor` on each secret the app needs, to `run-runtime` only.** Never at
    project level, never to the deployer.
 5. **The container runs as a non-root user** and listens on `0.0.0.0:$PORT`.
@@ -161,7 +161,7 @@ an Apple Silicon Mac, add `--platform linux/amd64`.
 
 ## Step D: secrets (you do this; the user enters the values)
 
-Skip if `APP_SECRETS` is empty. For each secret, follow [secrets-management.md](secrets-management.md) Step D to
+Skip if `APP_SECRETS` is empty. For each secret, follow [secrets-management.md](../security-ops/secrets-management.md) Step D to
 create it in Secret Manager. The user types the value; you never see it. Then let only the runtime account read it:
 
 ```sh

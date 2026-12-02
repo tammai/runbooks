@@ -29,7 +29,7 @@ visitor ──HTTPS──▶ www.example.com (Cloudflare DNS, grey cloud) ──
 
 1. **Secrets never go in the repo, the Dockerfile, `fly.toml` `[env]`, the workflow file or your chat output.**
    They reach Fly only through `fly secrets set NAME=-` or `fly secrets import`, reading from stdin in the user's own
-   Terminal window. See [secrets-management.md](secrets-management.md).
+   Terminal window. See [secrets-management.md](../security-ops/secrets-management.md).
 2. **CI uses a deploy token for this one app, never the user's login token or an org token.** Create it with
    `fly tokens create deploy -a <app>` and an expiry, and store it only as the GitHub Actions secret
    `FLY_API_TOKEN`.

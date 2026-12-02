@@ -8,7 +8,7 @@ commands). Give them those steps as a checklist and wait for their values. The D
 first pass in one session and tell the user when to come back for the next stage.
 
 If the domain's DNS is not on Cloudflare yet, do [cf-dns-migration.md](cf-dns-migration.md) first. The contact form
-in [cf-contact-form-graph.md](cf-contact-form-graph.md) depends on this runbook (its Step D): without DKIM and DMARC,
+in [cf-contact-form-graph.md](../deploy/cf-contact-form-graph.md) depends on this runbook (its Step D): without DKIM and DMARC,
 its messages tend to land in spam.
 
 ## Architecture

@@ -27,7 +27,7 @@ values: those are typed into the dashboard.
 
 1. **Secrets never go in `render.yaml`, the code, the Dockerfile, git, or your chat output.** In `render.yaml` a
    secret is listed only by name with `sync: false`, and the user types the value in the dashboard. See
-   [secrets-management.md](secrets-management.md) for scanning and rotation.
+   [secrets-management.md](../security-ops/secrets-management.md) for scanning and rotation.
 2. **The Render GitHub App gets access to this one repository only** ("Only select repositories"), never "All
    repositories".
 3. **The database is not reachable from the internet.** The app uses the **internal** database URL, and the

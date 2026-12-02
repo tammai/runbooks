@@ -222,7 +222,7 @@ Deployment URL. From this machine: `npx wrangler preview --name <name>`.
 engines skip them, but anyone with the link can open them. To require a login, the user goes to **Workers & Pages** →
 the Worker → **Access** tab → **Protect this Worker behind Access** → **Previews only** → choose who may sign in (their
 Cloudflare account members or an email domain) → **Apply Access**. See
-[cf-access-internal-tool.md](cf-access-internal-tool.md) for identity providers and policies. Free plan: 100 Previews
+[cf-access-internal-tool.md](../security-ops/cf-access-internal-tool.md) for identity providers and policies. Free plan: 100 Previews
 per Worker; the least recently deployed one is deleted when the limit is reached.
 
 Previews don't inherit production settings. Anything special for previews goes in the `previews` block of

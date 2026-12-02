@@ -314,7 +314,7 @@ Hosting domains to the authorized domains (Step E) and the reCAPTCHA key (Step I
 ## Step L: CI deploys without keys (only if `GITHUB_REPO` is set; you do this)
 
 Firebase isn't on Google's list of services that accept Workload Identity Federation directly, so CI impersonates a
-deploy service account, the same pattern as [gcp-cloud-run-deploy.md](gcp-cloud-run-deploy.md) Step B. The
+deploy service account, the same pattern as [gcp-cloud-run-deploy.md](../deploy/gcp-cloud-run-deploy.md) Step B. The
 `github` pool and its repo condition come from gcp-project-setup Step G.
 
 ```sh

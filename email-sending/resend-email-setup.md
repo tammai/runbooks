@@ -8,9 +8,9 @@ does the clicks in the Resend and Cloudflare dashboards and types secret values 
 a checklist and wait for their values. Never run anything that creates, changes or deletes things in their Resend
 account; the user does that in the dashboard.
 
-If the domain's DNS is not on Cloudflare yet, do [cf-dns-migration.md](cf-dns-migration.md) first. For SPF, DKIM and
-DMARC on the main domain (for example Microsoft 365 mail), see [dns-email-auth-m365.md](dns-email-auth-m365.md). For
-where secrets live and how to rotate them, see [secrets-management.md](secrets-management.md).
+If the domain's DNS is not on Cloudflare yet, do [cf-dns-migration.md](../dns-email/cf-dns-migration.md) first. For SPF, DKIM and
+DMARC on the main domain (for example Microsoft 365 mail), see [dns-email-auth-m365.md](../dns-email/dns-email-auth-m365.md). For
+where secrets live and how to rotate them, see [secrets-management.md](../security-ops/secrets-management.md).
 
 ## Architecture
 
@@ -159,7 +159,7 @@ An IP address where a CNAME target should be means the record is proxied: have t
    dig +short TXT _dmarc.notify.example.com @1.1.1.1   # normally empty: then the org record applies
    dig +short TXT _dmarc.example.com @1.1.1.1          # exactly one v=DMARC1 record
    ```
-   - No `_dmarc.example.com` record at all: set one up with [dns-email-auth-m365.md](dns-email-auth-m365.md) Step F
+   - No `_dmarc.example.com` record at all: set one up with [dns-email-auth-m365.md](../dns-email/dns-email-auth-m365.md) Step F
      (start at `p=none` with `rua=` reporting). Gmail and Yahoo require DMARC for bulk senders, and it helps
      everyone else.
    - The org record applies to subdomains through `sp=` if present, otherwise `p=`. If it is already
@@ -181,7 +181,7 @@ Checklist for the user:
 Then store it (Rule 1, Rule 9). The user runs the command in their own terminal and pastes the key at the prompt:
 
 - **Cloudflare Worker:** `npx wrangler secret put RESEND_API_KEY`
-- **Google Cloud Run / other hosts:** follow [secrets-management.md](secrets-management.md) (Secret Manager or the
+- **Google Cloud Run / other hosts:** follow [secrets-management.md](../security-ops/secrets-management.md) (Secret Manager or the
   host's encrypted environment variables).
 - **Local development:** a git-ignored `.dev.vars` (Workers) or `.env` file. Check `git check-ignore .dev.vars .env`
   prints both names before the file is created. Prefer a separate key for development.
@@ -380,7 +380,7 @@ marketing, and the rules are stricter.
    mail to Gmail users. Watch the **spam rate** and the authentication charts.
 2. **Resend dashboard**: Emails (per-message status), Logs (API errors, filter by `429`), Suppressions, Webhooks
    (delivery attempts). Settings → Usage shows the quota and the team's rate limit.
-3. **DMARC reports** (`rua`) from [dns-email-auth-m365.md](dns-email-auth-m365.md): `notify.example.com` should show
+3. **DMARC reports** (`rua`) from [dns-email-auth-m365.md](../dns-email/dns-email-auth-m365.md): `notify.example.com` should show
    DKIM pass and aligned.
 4. Suggest a monthly check: bounce rate under about 2%, complaints near zero, no growth in suppressions.
 
@@ -392,7 +392,7 @@ marketing, and the rules are stricter.
 
 ## Step K (optional): use Resend for the contact form instead of Microsoft Graph
 
-The Worker in [cf-contact-form-graph.md](cf-contact-form-graph.md) can send through Resend instead of Graph. Keep
+The Worker in [cf-contact-form-graph.md](../deploy/cf-contact-form-graph.md) can send through Resend instead of Graph. Keep
 all of its rules: `from` and `to` fixed in config, the visitor's address only in `reply_to` after validation, never
 email the visitor, escape input, Turnstile and the honeypot stay.
 

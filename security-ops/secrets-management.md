@@ -40,7 +40,7 @@ after:   provider dashboard ──(user types value)──▶ Secret Manager sec
 | Variable | Example | Notes |
 | --- | --- | --- |
 | `REPO_PATH` | `~/code/acme-web` | Local clone of the project |
-| `PROJECT_ID` | `acme-web-prod` | Only if secrets go to GCP; from [gcp-project-setup.md](gcp-project-setup.md) |
+| `PROJECT_ID` | `acme-web-prod` | Only if secrets go to GCP; from [gcp-project-setup.md](../cloud-setup/gcp-project-setup.md) |
 | `RUNTIME_SA` | `run-runtime@acme-web-prod.iam.gserviceaccount.com` | The account that runs the app |
 | `WORKER_NAME` | `contact-form` | Only for Cloudflare Workers |
 | Secrets inventory | `STRIPE_KEY` from Stripe dashboard | Names and where each is issued. **Never the values** |
@@ -133,7 +133,7 @@ gcloud secrets add-iam-policy-binding <secret-name> \
 ```
 
 **Use it in Cloud Run**, pinned to a version number (Google's recommendation; `latest` would let a new value go
-live without a deploy). See [gcp-cloud-run-deploy.md](gcp-cloud-run-deploy.md):
+live without a deploy). See [gcp-cloud-run-deploy.md](../deploy/gcp-cloud-run-deploy.md):
 
 ```sh
 gcloud run services update <service> --region=<region> --update-secrets=STRIPE_KEY=<secret-name>:1

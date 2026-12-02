@@ -8,9 +8,9 @@ does the clicks in the Mailgun and Cloudflare dashboards and types secret values
 as a checklist and wait for their values. Never run anything that creates, changes or deletes things in their
 Mailgun account; the user does that in the dashboard.
 
-If the domain's DNS is not on Cloudflare yet, do [cf-dns-migration.md](cf-dns-migration.md) first. For SPF, DKIM and
-DMARC on the main domain (for example Microsoft 365 mail), see [dns-email-auth-m365.md](dns-email-auth-m365.md). For
-where secrets live and how to rotate them, see [secrets-management.md](secrets-management.md).
+If the domain's DNS is not on Cloudflare yet, do [cf-dns-migration.md](../dns-email/cf-dns-migration.md) first. For SPF, DKIM and
+DMARC on the main domain (for example Microsoft 365 mail), see [dns-email-auth-m365.md](../dns-email/dns-email-auth-m365.md). For
+where secrets live and how to rotate them, see [secrets-management.md](../security-ops/secrets-management.md).
 
 ## Architecture
 
@@ -168,7 +168,7 @@ An IP address where a CNAME target should be means the record is proxied: have t
    dig +short TXT _dmarc.mg.example.com @1.1.1.1    # normally empty: then the org record applies
    dig +short TXT _dmarc.example.com @1.1.1.1       # exactly one v=DMARC1 record
    ```
-   - No `_dmarc.example.com` record at all: set one up with [dns-email-auth-m365.md](dns-email-auth-m365.md) Step F
+   - No `_dmarc.example.com` record at all: set one up with [dns-email-auth-m365.md](../dns-email/dns-email-auth-m365.md) Step F
      (start at `p=none` with `rua=` reporting).
    - The org record applies to subdomains through `sp=` if present, otherwise `p=`. If it is already
      `p=quarantine` or `p=reject`, that's fine: Mailgun mail passes DMARC by aligned DKIM and aligned SPF. Make sure
@@ -196,7 +196,7 @@ prompt:
   npx wrangler secret put MAILGUN_SENDING_KEY
   npx wrangler secret put MAILGUN_WEBHOOK_SIGNING_KEY
   ```
-- **Google Cloud Run / other hosts:** follow [secrets-management.md](secrets-management.md).
+- **Google Cloud Run / other hosts:** follow [secrets-management.md](../security-ops/secrets-management.md).
 - **Local development:** a git-ignored `.dev.vars` (Workers) or `.env` file; check `git check-ignore .dev.vars .env`
   prints both names first. Prefer the sandbox domain or test mode (Step H) for development.
 
@@ -399,7 +399,7 @@ marketing, and the rules are stricter.
    Watch the **spam rate** and the authentication charts.
 2. **Mailgun**: Logs (per-message events; kept 1 day on Free, longer on paid plans), Reporting (bounce, complaint
    and unsubscribe rates), the domain's Suppressions, and webhook delivery.
-3. **DMARC reports** (`rua`) from [dns-email-auth-m365.md](dns-email-auth-m365.md): `mg.example.com` should show DKIM
+3. **DMARC reports** (`rua`) from [dns-email-auth-m365.md](../dns-email/dns-email-auth-m365.md): `mg.example.com` should show DKIM
    and SPF passing and aligned.
 4. Suggest a monthly check: bounce rate under about 2%, complaints near zero, no growth in suppressions. Mailgun can
    disable accounts with high bounce or complaint rates.
@@ -410,7 +410,7 @@ Free plan: 100 emails a day. Sandbox domain: 5 authorized recipients. Unverified
 
 ## Step K (optional): use Mailgun for the contact form instead of Microsoft Graph
 
-The Worker in [cf-contact-form-graph.md](cf-contact-form-graph.md) can send through Mailgun instead of Graph. Keep
+The Worker in [cf-contact-form-graph.md](../deploy/cf-contact-form-graph.md) can send through Mailgun instead of Graph. Keep
 all of its rules: `from` and `to` fixed in config, the visitor's address only in `h:Reply-To` after validation,
 never email the visitor, escape input, Turnstile and the honeypot stay.
 

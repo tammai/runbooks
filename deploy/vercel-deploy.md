@@ -29,7 +29,7 @@ visitor ──▶ Cloudflare DNS (DNS only, grey cloud) ──▶ Vercel CDN ─
    repositories".
 3. **Secrets never go in the code, `vercel.json`, `.env` files in git, build logs or your chat output.** The user
    types each value. Store them as the **Secret** type (write-only after saving). See
-   [secrets-management.md](secrets-management.md) for scanning and rotation.
+   [secrets-management.md](../security-ops/secrets-management.md) for scanning and rotation.
 4. **Never put a secret in a client-exposed variable.** Anything named `NEXT_PUBLIC_…` (Next.js) or `VITE_…` (Vite) is
    copied into the JavaScript that every visitor downloads. Only public values (a site key, an analytics ID, a public
    API URL) may use those prefixes.
@@ -59,7 +59,7 @@ visitor ──▶ Cloudflare DNS (DNS only, grey cloud) ──▶ Vercel CDN ─
 | `GITHUB_REPO` | `acme/acme-web` | The one repo to deploy |
 | `ROOT_DIR` | `.` or `apps/web` | Folder with the app, for monorepos |
 | `FRAMEWORK` | `Next.js`, `Vite`, `Astro`, plain HTML | Vercel usually detects it |
-| `DOMAIN` | `example.com` | Its DNS must be on Cloudflare ([cf-dns-migration.md](cf-dns-migration.md)) |
+| `DOMAIN` | `example.com` | Its DNS must be on Cloudflare ([cf-dns-migration.md](../dns-email/cf-dns-migration.md)) |
 | `CANONICAL` | `www.example.com` | The real host. Vercel recommends `www` (the bare domain redirects to it); either works |
 | `ENV_VARS` | `DATABASE_URL` (secret), `NEXT_PUBLIC_SITE_URL` (public) | **Names only, never values**, and for each: secret or public, and which environments |
 | `BUDGET` | `100` | Monthly USD amount for Spend Management alerts |
@@ -86,7 +86,7 @@ Then ask which of steps A–K are already done.
 1. Build it locally the way Vercel will (`npm ci && npm run build`, or the project's equivalent). Fix errors now.
 2. `.gitignore` must contain `.env*` (keep `!.env.example` if the project has one) and `.vercel`. Check with
    `git check-ignore -v .env.local .vercel`.
-3. Run the scan in [secrets-management.md](secrets-management.md) Step A. Anything already committed gets rotated
+3. Run the scan in [secrets-management.md](../security-ops/secrets-management.md) Step A. Anything already committed gets rotated
    (that runbook's Step C) before go-live.
 4. **Audit client-exposed names (Rule 4):** `git grep -nE "NEXT_PUBLIC_|VITE_|import\.meta\.env\.|process\.env\."`.
    For every `NEXT_PUBLIC_*` / `VITE_*` name, confirm with the user that the value is public. Anything secret moves

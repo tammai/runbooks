@@ -1,7 +1,7 @@
 # Runbook: rotate the contact-form Worker's Entra client secret with zero downtime
 
 **For the Claude Code session reading this:** follow this runbook to replace the Microsoft Entra client secret that
-the contact-form Worker from [cf-contact-form-graph.md](cf-contact-form-graph.md) uses to get Graph tokens. The new
+the contact-form Worker from [cf-contact-form-graph.md](../deploy/cf-contact-form-graph.md) uses to get Graph tokens. The new
 secret is created next to the old one, the Worker is switched over, a real form submission is tested, and only then is
 the old secret deleted, so the form never stops working. You do the `wrangler` and (optional) `az` commands and the
 checks. The user does the Entra admin center steps and types or pipes the secret value into `wrangler` themselves;

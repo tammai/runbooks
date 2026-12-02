@@ -27,7 +27,7 @@ history window ──▶ instant restore of any branch to a past moment (backup 
 1. **Never put a connection string, password or Neon API key in chat, a file you write, a command line, logs or a
    commit.** A Neon connection string contains the password. Commands that print one (`neon connection-string`,
    `neon roles create`, `neon roles reset-password`) must be piped into a secret store or sent to `/dev/null`, or
-   run by the user in their own Terminal window. See [secrets-management.md](secrets-management.md).
+   run by the user in their own Terminal window. See [secrets-management.md](../security-ops/secrets-management.md).
 2. **The app never connects as the owner role.** Roles made in the Neon Console, the API or a plain
    `neon roles create` join `neon_superuser` (CREATEDB, CREATEROLE, BYPASSRLS). The app gets its own role with only
    `SELECT, INSERT, UPDATE, DELETE`. The owner role is for migrations and admin work only.
@@ -172,7 +172,7 @@ The migration URL is the most powerful credential in the project. Keep it out of
 give it only to the CI job or person who runs migrations.
 
 Pipe each string straight into the store. For Google Secret Manager (Cloud Run), following
-[secrets-management.md](secrets-management.md) Step D:
+[secrets-management.md](../security-ops/secrets-management.md) Step D:
 
 ```sh
 neon connection-string main --role-name "$APP_ROLE" --database-name "$DB_NAME" --pooled --ssl verify-full \
@@ -204,7 +204,7 @@ password stops working **immediately**, so do it at a quiet time. Resets are per
 
 ## Step F: connect from the app (you do this)
 
-- **Cloud Run** (see [gcp-cloud-run-deploy.md](gcp-cloud-run-deploy.md)): a normal Postgres driver with
+- **Cloud Run** (see [gcp-cloud-run-deploy.md](../deploy/gcp-cloud-run-deploy.md)): a normal Postgres driver with
   `DATABASE_URL` mounted from Secret Manager, pinned to a version (`--update-secrets=DATABASE_URL=DATABASE_URL:1`).
   Keep the app's own pool small (e.g. 5 per instance) because `max-instances × pool size` connections reach the
   pooler. Pick a Cloud Run region next to the Neon region.
@@ -240,7 +240,7 @@ password stops working **immediately**, so do it at a quiet time. Resets are per
    (retained history is billed per GB-month on paid plans), then **Save**. It applies to all branches. Never set it
    to 0: that turns off instant restore.
 2. This is not an off-site backup. If the user needs copies outside Neon, add a scheduled `pg_dump` over the
-   **direct** host to a storage bucket (see [gcp-backups.md](gcp-backups.md)).
+   **direct** host to a storage bucket (see [gcp-backups.md](../security-ops/gcp-backups.md)).
 
 **How a restore works** (only on the user's go-ahead, Rule 7): Console → select the branch → **Postgres database →
 Backup & Restore → Restore from history**, or:

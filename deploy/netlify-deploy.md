@@ -36,7 +36,7 @@ visitor ──▶ Cloudflare DNS (DNS only, grey cloud) ──▶ Netlify CDN �
    of the app.
 3. **Secrets never go in the code, `netlify.toml`, `.env` files in git, build output, logs or your chat output.** The
    user types each value in the Netlify UI and ticks **Contains secret values**. `netlify env:set` takes the value on
-   the command line, so you never use it for a secret. See [secrets-management.md](secrets-management.md).
+   the command line, so you never use it for a secret. See [secrets-management.md](../security-ops/secrets-management.md).
 4. **Never put a secret in a client-exposed variable.** `NEXT_PUBLIC_…` (Next.js) and `VITE_…` (Vite) values are
    copied into the JavaScript every visitor downloads.
 5. **Every secret gets explicit deploy contexts.** By default a Netlify variable has the **same value in every
@@ -66,7 +66,7 @@ visitor ──▶ Cloudflare DNS (DNS only, grey cloud) ──▶ Netlify CDN �
 | `BASE_DIR` | empty or `apps/web` | Folder with the app, for monorepos |
 | `FRAMEWORK` | `Next.js`, `Astro`, `Vite`, plain HTML | Netlify usually detects it |
 | `BUILD_COMMAND` / `PUBLISH_DIR` | `npm run build` / `dist` | Netlify fills these in for known frameworks |
-| `DOMAIN` | `example.com` | Its DNS must be on Cloudflare ([cf-dns-migration.md](cf-dns-migration.md)) |
+| `DOMAIN` | `example.com` | Its DNS must be on Cloudflare ([cf-dns-migration.md](../dns-email/cf-dns-migration.md)) |
 | `CANONICAL` | `www.example.com` | Netlify strongly recommends `www` as primary with external DNS |
 | `ENV_VARS` | `DATABASE_URL` (secret), `NEXT_PUBLIC_SITE_URL` (public) | **Names only, never values**, and which contexts |
 | `AUTO_RECHARGE` | `yes` / `no` | Rule 9 (Personal and Pro only) |
@@ -90,7 +90,7 @@ Then ask which of steps A–K are already done.
    setup: Netlify uses its OpenNext adapter automatically.
 2. `.gitignore` must contain `.env*` (keep `!.env.example`) and `.netlify`. Check with
    `git check-ignore -v .env .netlify`.
-3. Run the scan in [secrets-management.md](secrets-management.md) Step A; rotate anything already committed.
+3. Run the scan in [secrets-management.md](../security-ops/secrets-management.md) Step A; rotate anything already committed.
 4. **Audit client-exposed names (Rule 4):** `git grep -nE "NEXT_PUBLIC_|VITE_|import\.meta\.env\.|process\.env\."`.
    Confirm every `NEXT_PUBLIC_*` / `VITE_*` value is public; move anything secret to server-only code (Route
    Handler, Server Action, Netlify Function) under a name without the prefix.

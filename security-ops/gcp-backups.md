@@ -3,7 +3,7 @@
 **For the Claude Code session reading this:** follow this runbook to turn on automated backups for a Cloud SQL
 instance and for Cloud Storage buckets, set an alert for failed backups, and prove that restores work by restoring
 into **new, throwaway** resources on a schedule. It assumes a project set up with
-[gcp-project-setup.md](gcp-project-setup.md) (its own gcloud configuration, groups, budget alerts and essential
+[gcp-project-setup.md](../cloud-setup/gcp-project-setup.md) (its own gcloud configuration, groups, budget alerts and essential
 contacts). You run the `gcloud` commands. The user decides retention and schedules, creates the alert in the
 console, checks restored data, and confirms anything that deletes. Give them those steps as a checklist and wait for
 their answers.
@@ -49,13 +49,13 @@ A backup you haven't restored is a hope, not a backup. The schedule at the end o
 7. **On-demand Cloud SQL backups are kept until someone deletes them** and are billed the whole time. Note each one
    you create and delete it once it's no longer needed (with the user's OK).
 8. Don't run destructive or account-wide commands beyond these steps (same as Rule 7 in
-   [gcp-project-setup.md](gcp-project-setup.md)).
+   [gcp-project-setup.md](../cloud-setup/gcp-project-setup.md)).
 
 ## Step 0: ask the user for these values
 
 | Variable | Example | Notes |
 | --- | --- | --- |
-| `PROJECT_ID` | `acme-web-prod` | Project from [gcp-project-setup.md](gcp-project-setup.md) |
+| `PROJECT_ID` | `acme-web-prod` | Project from [gcp-project-setup.md](../cloud-setup/gcp-project-setup.md) |
 | `REGION` | `asia-southeast1` | Region of the resources |
 | `SQL_INSTANCE` | `acme-db` | Leave empty if there's no Cloud SQL |
 | `BACKUP_START_TIME` | `18:00` | **UTC**, HH:MM. Pick a quiet hour (18:00 UTC is 02:00 in Singapore) |
