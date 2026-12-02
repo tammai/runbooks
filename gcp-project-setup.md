@@ -41,7 +41,7 @@ Organization (optional) ── org policies: no SA keys, no public buckets, no a
 | `PARENT` | `--organization=123456789012` or `--folder=...` | Leave empty if there is no organization |
 | `BILLING_ACCOUNT` | `0X0X0X-0X0X0X-0X0X0X` | `gcloud billing accounts list` |
 | `REGION` | `asia-southeast1` | Default region for resources |
-| `BUDGET` | `100USD` | Monthly alert amount |
+| `BUDGET` | `100USD` or `2500000VND` | Monthly alert amount, **in the billing account's currency** (`gcloud billing accounts describe "$BILLING_ACCOUNT" --format='value(currencyCode)'`); any other currency fails with `INVALID_ARGUMENT` |
 | `ADMIN_GROUP` | `gcp-admins@example.com` | Google Group for admins |
 | `DEV_GROUP` | `gcp-devs@example.com` | Optional, for developers |
 | `SECURITY_CONTACT` | `security@example.com` | Gets security notices from Google |
@@ -86,7 +86,23 @@ export PROJECT_NUMBER=$(gcloud projects describe "$PROJECT_ID" --format='value(p
 
 A separate configuration per project means later commands can't hit the wrong project by accident.
 
-## Step C: billing and budget (user needs Billing Account Administrator or User)
+## Step C: billing and budget (you run it; the user may need to grant billing roles first)
+
+Who needs what:
+
+- **Linking billing** needs **Billing Account User** (or Administrator) on the billing account *and* Owner or
+  **Project Billing Manager** on the project. Without the first, `link` fails with `IAM_PERMISSION_DENIED` on
+  `billing.resourceAssociations.create`.
+- **Creating a budget** needs **Billing Account Costs Manager** (or Administrator) on the billing account.
+
+Check first: `gcloud billing accounts get-iam-policy "$BILLING_ACCOUNT"` (works if you can see the account's
+policy). If the user's account lacks a role, the billing account's admin either grants it (console → Billing → the
+account → **Account management** → **Add principal**), or, if the user is logged in to `gcloud` as that admin too, run
+only the `link` command with `--account=<admin account>` after granting that account `roles/billing.projectManager` on
+the project. Remove that grant at the end if the user agrees.
+
+Link billing **before** creating the budget. While the project has no billing, `budgets create` fails with a
+misleading `USER_PROJECT_DENIED` error asking for `serviceusage.services.use` on the project, even for an Owner.
 
 ```sh
 gcloud billing projects link "$PROJECT_ID" --billing-account="$BILLING_ACCOUNT"
@@ -106,6 +122,13 @@ By default, alerts go to everyone with Billing Account Administrator or Billing 
 Remind the user of Rule 4.
 
 ## Step D: org policies (only with an organization; user needs Organization Policy Administrator)
+
+**No organization?** (`gcloud projects describe "$PROJECT_ID" --format='value(parent.type)'` prints nothing.) Skip to
+the last paragraph of this step. Org policies can't be set: the role they need exists only at organization level, so
+even the project Owner gets `IAM_PERMISSION_DENIED` on `orgpolicy.policies.create`.
+
+The commands need the Organization Policy API on the project: `gcloud services enable orgpolicy.googleapis.com`
+(otherwise they fail with `SERVICE_DISABLED`).
 
 Organizations created on or after May 3, 2024 already enforce Google's
 [secure-by-default baseline](https://cloud.google.com/resource-manager/docs/secure-by-default-organizations), which
@@ -148,6 +171,12 @@ gcloud services enable $APIS
 gcloud services list --enabled
 ```
 
+A new project is **not** empty: creating it turns on about 20 APIs by default (BigQuery and its related APIs,
+Datastore, Cloud Storage, Cloud SQL component, Logging, Monitoring, Trace, Dataform, Dataplex and others). Show the
+user the list. If they're sure the project won't use some of them (for example BigQuery), offer to turn those off with
+`gcloud services disable <api>`, one at a time and only with their OK. Keep `logging`, `monitoring`,
+`serviceusage`, `servicemanagement` and `billingbudgets` on.
+
 ## Step F: IAM (you do this, the user confirms the groups exist)
 
 ```sh
@@ -169,6 +198,8 @@ granting anything. **Cloud Run does not support direct access**, so
 [gcp-cloud-run-deploy.md](gcp-cloud-run-deploy.md) uses impersonation.
 
 ```sh
+# CI needs these to swap its GitHub token for a Google one (and to impersonate a service account):
+gcloud services enable iam.googleapis.com sts.googleapis.com iamcredentials.googleapis.com
 gcloud iam workload-identity-pools create github --location=global --display-name="GitHub Actions"
 gcloud iam workload-identity-pools providers create-oidc github \
   --location=global --workload-identity-pool=github \
@@ -230,7 +261,7 @@ workload_identity_provider: projects/$PROJECT_NUMBER/locations/global/workloadId
 - [ ] `gcloud projects describe "$PROJECT_ID"` shows `lifecycleState: ACTIVE`, under the right parent
 - [ ] `gcloud billing projects describe "$PROJECT_ID"` shows `billingEnabled: true`
 - [ ] The budget shows up in `gcloud billing budgets list --billing-account="$BILLING_ACCOUNT"`
-- [ ] `gcloud org-policies list --project="$PROJECT_ID"` shows the Step D constraints (if there's an org)
+- [ ] `gcloud org-policies list --project="$PROJECT_ID"` shows the Step D constraints (only with an organization; needs the Org Policy API on)
 - [ ] `gcloud projects get-iam-policy "$PROJECT_ID"` has no `roles/editor` and no individual users except agreed break-glass admins
 - [ ] `gcloud iam service-accounts keys list --iam-account=<each service account> --managed-by=user` is empty
 - [ ] `gcloud iam workload-identity-pools providers describe github --workload-identity-pool=github --location=global` shows the attribute condition (if Step G was done)
@@ -239,6 +270,10 @@ workload_identity_provider: projects/$PROJECT_NUMBER/locations/global/workloadId
 ## Sources
 
 Checked 2026-12-02, plus local `gcloud` 594.0.1 `--help` for every command's flags.
+
+Run end to end on 2026-12-03 on a test project with no organization (Steps A–C, E and G, plus the Done-when
+checks). Step D was confirmed to be unavailable without an organization; Steps F and H were skipped (no groups, no
+contact given), and no GitHub Actions run used the provider yet.
 
 - Secure-by-default organizations: https://cloud.google.com/resource-manager/docs/secure-by-default-organizations
 - Organization policy constraints: https://cloud.google.com/resource-manager/docs/organization-policy/org-policy-constraints
