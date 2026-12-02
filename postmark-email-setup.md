@@ -121,7 +121,9 @@ What you should get back (Rule 4: use the real values, these are only the shape)
 | CNAME | `pm-bounces.notify` | `pm.mtasv.net` | Custom Return-Path: bounces, SPF alignment |
 
 Postmark shows hostnames either relative to the domain or in full; on Cloudflare, enter them relative to the zone
-(`...notify`). The default Return-Path hostname is `pm-bounces`; use exactly what the DNS Settings page shows.
+(`...notify`). The default Return-Path hostname is `pm-bounces` (with a hyphen), a CNAME to `pm.mtasv.net`; use
+exactly what the DNS Settings page shows. `pm_bounces` (with an underscore) is something else: the mailbox part of the
+bounce address, as in `Return-Path: <pm_bounces@pm-bounces.notify.example.com>`. Never use it as a DNS name.
 
 ## Step C: add the records on Cloudflare (user does this; Cloudflare dashboard → the domain → DNS → Records)
 
@@ -507,6 +509,7 @@ Checked 2026-12-02.
 - Postmark, Suppressions API: https://postmarkapp.com/developer/api/suppressions-api
 - Postmark, How do I verify a domain? (DKIM TXT, Return-Path CNAME): https://postmarkapp.com/support/article/how-do-i-verify-a-domain
 - Postmark, DKIM and Return-Path on Cloudflare: https://postmarkapp.com/support/article/adding-dkim-and-return-path-records-to-cloudflare
+- Postmark, Adding a custom Return-Path domain (`pm-bounces` hostname vs `pm_bounces` address): https://postmarkapp.com/support/article/910-adding-a-custom-return-path-domain
 - Postmark, SPF alignment and custom Return-Path: https://postmarkapp.com/support/article/1093-why-do-emails-sent-through-postmark-fail-spf-alignment
 - Postmark, Account approval: https://postmarkapp.com/support/article/1084-how-does-the-account-approval-process-work
 - Postmark, Message streams: https://postmarkapp.com/support/article/how-to-create-and-send-through-message-streams

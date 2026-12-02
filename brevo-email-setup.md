@@ -84,23 +84,24 @@ Then ask whether they already have a Brevo account and whether the root domain a
    `account_under_validation` until it's done. Let it finish before Step I.
 4. Tell Claude the plan chosen.
 
-## Step B: add the transactional subdomain (user does this; Brevo → Settings → Senders, domains & dedicated IPs → Domains)
+## Step B: add the transactional subdomain (user does this; Brevo → account name at bottom left → Settings → Senders, Domains, IPs → Domains)
 
-Labels move around in Brevo's interface; if they differ, search the settings for "Domains".
+Brevo is gradually rolling out a new guided domain setup. If the screens differ from below, follow Brevo's "Set up
+your domain in Brevo" article; the records and rules here still apply.
 
-1. **Add a domain** → enter `TX_SUBDOMAIN` (for example `notify.example.com`), not the root domain.
-2. If Brevo offers to **authenticate automatically** by signing in to Cloudflare, the user may use it, but then
-   check the result in Step D: it must not have replaced the root DMARC record (Rule 8) or proxied anything.
-   Otherwise choose **manual** setup.
-3. Brevo shows a table of records. Ask the user to copy the **Type, Host/Name and Value** of every row and paste them
-   to Claude. They hold no secrets. Expect:
-   - **Brevo code:** TXT, host is the subdomain itself, value `brevo-code:<hex>`.
-   - **DKIM:** either two CNAMEs `brevo1._domainkey` and `brevo2._domainkey` pointing to `b1…dkim.brevo.com` /
-     `b2…dkim.brevo.com`, or one TXT `mail._domainkey` with `k=rsa;p=…`. Which one depends on the account; use
-     exactly what Brevo shows.
-   - **DMARC:** TXT `_dmarc`, typically `v=DMARC1; p=none; rua=mailto:rua@dmarc.brevo.com`.
-   - Brevo does **not** need an SPF include for shared-IP sending: its return-path domain is Brevo's own, and DMARC
-     passes through DKIM alignment. Only add an SPF record if Brevo's table explicitly lists one (dedicated IPs).
+1. **Add a domain** → enter `TX_SUBDOMAIN` (for example `notify.example.com`), not the root domain → **Add domain**.
+2. Choose **Authenticate the domain yourself** (manual). Don't use **Authenticate the domain automatically**: it
+   asks for the user's Cloudflare login, adds the records itself, and, if a DMARC record already exists, offers to
+   replace it with Brevo's (Rule 8). Manual setup keeps every record under the user's control.
+3. Brevo shows three or four records. Ask the user to copy the **Type, Name and Value** of every row (Brevo has a
+   copy button for each) and paste them to Claude. They hold no secrets. Use exactly what Brevo shows:
+   - **Brevo code:** one TXT record. Proves you own the domain.
+   - **DKIM:** either **two CNAME** records (DKIM 1 and DKIM 2) or **one TXT** record. The TXT form uses a 1024-bit
+     key; the two-CNAME form allows a 2048-bit key, so prefer it if Brevo offers a switch.
+   - **DMARC:** one TXT record. Brevo's suggested value is `v=DMARC1; p=none; rua=mailto:rua@dmarc.brevo.com`.
+     See Step C for whether to add it at all.
+   - Brevo's docs say SPF and MX records are **not** needed to authenticate a domain; Brevo only provides them for a
+     dedicated IP. DMARC passes through DKIM alignment.
 
 ## Step C: publish the records in Cloudflare (user does this; Cloudflare → the domain → DNS → Records)
 
@@ -182,16 +183,24 @@ before `expires_in`. This is new (late 2026): if the CLI or scope isn't availabl
    - Cloudflare Worker: `npx wrangler secret put BREVO_API_KEY`
    - GCP: `printf '%s' "<paste>" | gcloud secrets create brevo-api-key --data-file=-` typed by the user, or the
      interactive method in [secrets-management.md](secrets-management.md).
-2. User: profile menu → **Security** → **Authorized IPs**:
-   - If the server has fixed outbound IPs (`SERVER_IPS`), add them (single IPs or CIDR), then turn on blocking of
-     unknown IP addresses for **API keys**. Add the IPs first: once blocking is on, other IPs are rejected at once.
-   - Serverless platforms (Cloudflare Workers, Vercel, Netlify functions) don't have fixed outbound IPs, so IP
-     blocking would break sending. Leave API blocking off there, say so to the user, and compensate: one key used
-     only by this app, rotated at least every 6 months and at once if anyone who had access leaves, and Option 1 as
-     soon as it's available.
-3. SMTP is a separate credential (**SMTP** tab, "SMTP key"), and has its own blocking switch. Only create one if a
-   tool can't use the API (for example Supabase Auth's custom SMTP). It is also a secret, and the SMTP login plus key
-   can send as any authenticated sender in the account. Never use the account password for SMTP.
+2. User: account name at bottom left → **Settings** → **Security** → **Authorized IPs**. Know how Brevo's blocking
+   works before touching it:
+   - **API keys block unknown IPs on their own.** For a new API key Brevo first "learns": it authorizes each IP that
+     calls it (as a whole /24 range). Once **30 days pass with no new IP**, Brevo switches on blocking automatically,
+     rejects calls from any new IP, and emails the account owner with the blocked IP.
+   - **Authorizing any IP by hand also switches blocking on** for all unauthorized IPs, API and SMTP alike. The
+     authorized list is shared by API keys and SMTP keys.
+   - **Fixed outbound IPs** (`SERVER_IPS`): add them all first (**Authorize IP addresses**; IPv4, IPv6 and CIDR are
+     accepted), then check that **API keys** shows **Activated** under "Blocking unauthorized IP addresses".
+   - **Serverless platforms** (Cloudflare Workers, Vercel, Netlify functions) have no fixed outbound IPs. After the
+     30-day learning phase, a call from a new IP will be blocked and sending stops. Tell the user this. Either use
+     Option 1, or have them click **Deactivate for API** on that page, accepting the lower protection, and compensate:
+     one key used only by this app, rotated at least every 6 months and at once if anyone who had access leaves. If
+     sending suddenly fails with an unauthorized-IP error, check this page first.
+3. SMTP is a separate credential (**SMTP** tab, "SMTP key"). Only create one if a tool can't use the API (for example
+   Supabase Auth's custom SMTP). It is also a secret, and the SMTP login plus key can send as any authenticated sender
+   in the account. Never use the account password for SMTP. SMTP keys have **no** learning phase: if SMTP blocking is
+   on, authorize the SMTP client's IPs first or its traffic is blocked at once (error `525`).
 
 ## Step F: sending code (you do this)
 
@@ -251,9 +260,11 @@ Notes:
    - SPF and DKIM pass, DMARC record exists (`p=none` is enough) and DMARC passes with the From domain aligned.
    - **Marketing** messages carry one-click unsubscribe (`List-Unsubscribe` with an HTTPS URL plus
      `List-Unsubscribe-Post: List-Unsubscribe=One-Click`) and a visible unsubscribe link, and unsubscribes are
-     honoured within 2 days. Brevo campaigns add an unsubscribe link; send a test campaign to a Gmail address and
-     check **Show original** for both headers before the first real send.
-   - Transactional messages (password resets, receipts) don't need an unsubscribe link.
+     honoured within 2 days. Brevo says it adds a list-unsubscribe header automatically to campaigns **and**
+     transactional emails. Still send a test campaign to a Gmail address and check **Show original** for both
+     headers before the first real send.
+   - Transactional messages (password resets, receipts) don't need an unsubscribe link. Brevo adds the header to
+     them anyway; replacing it with a list-help header is an Enterprise-only option through Brevo support.
    - Spam complaint rate below **0.3%** in Postmaster Tools, ideally below 0.1%.
 4. Brevo's daily quota on the Free plan is shared, so a large campaign can use up the day's 300 and block password
    resets. Another reason to be on a paid plan once campaigns start.
@@ -293,10 +304,15 @@ function timingSafeEqual(a, b) {
 2. The user generates a long random token in their own terminal (`openssl rand -hex 32`), pastes it at the prompt
    of `npx wrangler secret put BREVO_WEBHOOK_TOKEN` (or the app's secret store), and keeps it on the clipboard for
    the webhook setup below. It never goes into this chat.
-3. Create the webhook. Either the user does it in Brevo (Transactional → **Settings** → **Webhook** → add a URL, tick
-   Hard bounce, Spam, Blocked, Invalid, Unsubscribed, and add the token under authentication), or with the API
-   (needs an API key, or an M2M credential with `webhooks:write`; the user runs it so the secrets come from their
-   environment):
+3. Create the webhook. Either the user does it in Brevo, or with the API below.
+   - **In Brevo:** account name at bottom left → **Integrations** → **Webhooks** → **Add webhook** → **Outbound
+     webhook** → **Add webhook**. Name it, enter `WEBHOOK_URL`, choose **Token authentication** and paste the token,
+     and pick **Send one at a time** (the receiver also accepts batches of up to 500). Under the **Transactional
+     email** category every event is on by default: turn off all but hard bounce, spam, blocked, invalid and
+     unsubscribed. Use the three-dot menu → **Send test request**, check that the receiver accepted it (if it got a
+     403, compare the `Authorization` header Brevo sent with the code above), then **Activate webhook**.
+   - **With the API** (needs an API key, or an M2M credential with `webhooks:write`; the user runs it so the secrets
+     come from their environment):
 
 ```bash
 curl -s -X POST https://api.brevo.com/v3/webhooks \
@@ -335,7 +351,7 @@ Common errors:
 | Symptom | Cause / fix |
 | --- | --- |
 | `401` `unauthorized`, "Key not found" | Wrong or deleted key, or an SMTP key used as an API key |
-| `401` mentioning an unrecognised IP | Authorized IPs blocking is on and the server's IP isn't listed; add the IP (not "turn off") |
+| `401` mentioning an unrecognised IP | Authorized IPs blocking is on (Brevo turns it on by itself after 30 days) and the server's IP isn't listed. Fixed IPs: authorize it. Serverless: see Step E, Option 2 |
 | `400` `account_under_validation` | Account validation not finished (Step A) |
 | `400` "DMARC policy requires domain authentication" / "DNS records not properly configured" | Step D not complete; re-run the `dig` checks |
 | `400` `invalid_parameter` on sender | `sender.email` isn't a sender on an authenticated domain |
@@ -401,10 +417,13 @@ Checked 2026-12-02.
 - Brevo, Transactional webhooks (payload events): https://developers.brevo.com/docs/transactional-webhooks
 - Brevo, Create a webhook (subscription events, `auth`): https://developers.brevo.com/reference/create-webhook
 - Brevo, Secure webhook calls (bearer token, basic auth, IP ranges): https://developers.brevo.com/docs/secured-webhooks
-- Brevo help centre (couldn't be fetched directly; checked through search summaries): Authenticate your domain
-  (https://help.brevo.com/hc/en-us/articles/12163873383186), Free plan limits
-  (https://help.brevo.com/hc/en-us/articles/208580669), Authorize and block IP addresses
-  (https://help.brevo.com/hc/en-us/articles/5740111683858)
+- Brevo help centre, read in a browser (it blocks automated fetches):
+  - Authenticate your domain (Brevo code, DKIM, DMARC): https://help.brevo.com/hc/en-us/articles/12163873383186
+  - Authorize and block IP addresses for API and SMTP security: https://help.brevo.com/hc/en-us/articles/5740111683858
+  - Create outbound webhooks: https://help.brevo.com/hc/en-us/articles/27824932835474
+  - About list-unsubscribe and list-help headers: https://help.brevo.com/hc/en-us/articles/19100260472850
+  - Troubleshooting issues with Brevo SMTP (535, 525 errors): https://help.brevo.com/hc/en-us/articles/115000188150
+  - Free plan limits (300 emails a day; checked through search): https://help.brevo.com/hc/en-us/articles/208580669
 - Google, Email sender guidelines: https://support.google.com/a/answer/81126
 - Google, Email sender guidelines FAQ (transactional exempt from one-click, 48 h, subdomains count): https://support.google.com/a/answer/14229414
 - Google, Set up Postmaster Tools: https://support.google.com/a/answer/9981691
