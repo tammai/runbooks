@@ -104,6 +104,12 @@ the project. Remove that grant at the end if the user agrees.
 Link billing **before** creating the budget. While the project has no billing, `budgets create` fails with a
 misleading `USER_PROJECT_DENIED` error asking for `serviceusage.services.use` on the project, even for an Owner.
 
+Budget commands (`create`, `list`, `delete`) are charged to the project `gcloud` currently points at, not to the
+budget's project. That project needs billing and the Budget API (`billingbudgets.googleapis.com`) turned on, or every
+budget command fails with `SERVICE_DISABLED`. Here it's the new project, set as current in Step B. To manage budgets
+later from another project, either turn the API on there (with the user's OK) or use the console: Billing → the
+account → **Budgets & alerts**.
+
 ```sh
 gcloud billing projects link "$PROJECT_ID" --billing-account="$BILLING_ACCOUNT"
 gcloud services enable billingbudgets.googleapis.com
